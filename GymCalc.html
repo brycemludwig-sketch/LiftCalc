@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Plate Calculator</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#0f172a;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.light{
+  background:#f1f5f9;
+  color:#0f172a;
+}
+
+.wrapper{
+  display:flex;
+  gap:24px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.card{
+  background:#1e293b;
+  padding:26px;
+  border-radius:20px;
+  width:340px;
+  box-shadow:0 0 18px rgba(0,0,0,.6);
+}
+
+.light .card{background:white;}
+
+h1,h2{
+  text-align:center;
+  margin-bottom:12px;
+}
+
+label{
+  display:block;
+  margin-top:8px;
+  margin-bottom:4px;
+  font-size:14px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:12px;
+  background:#22c55e;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{opacity:.9}
+
+.toggle{
+  background:#64748b;
+  margin-top:10px;
+}
+
+.result{
+  background:#334155;
+  padding:14px;
+  border-radius:12px;
+  margin-top:12px;
+  text-align:center;
+}
+
+@media(max-width:800px){
+.wrapper{flex-direction:column;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<!-- PLATE CALCULATOR -->
+<div class="card">
+
+<h1>🏋️ Gym Plate Calculator</h1>
+
+<button class="toggle" onclick="toggleUnit()">Unit: <span id="unitLabel">LB</span></button>
+
+<label>Total Weight</label>
+<input id="weight" type="number" placeholder="e.g. 225">
+
+<label>Bar Weight</label>
+<input id="bar" type="number" value="45">
+
+<button onclick="calculate()">Calculate Plates</button>
+
+<div class="result" id="output"></div>
+
+<button class="toggle" onclick="clearAll()">Clear All</button>
+
+</div>
+
+<!-- 1RM -->
+<div class="card">
+
+<h2>1 Rep Max</h2>
+
+<label>Weight</label>
+<input id="rmWeight" type="number">
+
+<label>Reps</label>
+<input id="reps" type="number">
+
+<button onclick="calc1RM()">Estimate</button>
+
+<div class="result" id="rmOutput"></div>
+
+<button class="toggle" onclick="toggleTheme()">Dark / Light</button>
+
+</div>
+
+</div>
+
+<script>
+
+let unit="LB";
+
+function toggleUnit(){
+ unit = unit==="LB" ? "KG" : "LB";
+ unitLabel.innerText=unit;
+ bar.value = unit==="LB" ? 45 : 20;
+}
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+}
+
+function calculate(){
+
+let total=Number(weight.value);
+let barWeight=Number(bar.value);
+let perSide=(total-barWeight)/2;
+
+if(perSide<=0){
+ output.innerHTML="Weight too low.";
+ return;
+}
+
+let platesLB=[45,35,25,10,5,2.5];
+let platesKG=[25,20,15,10,5,2.5];
+let plates = unit==="LB"?platesLB:platesKG;
+
+let counts={};
+
+plates.forEach(p=>{
+ while(perSide>=p){
+  counts[p]=(counts[p]||0)+1;
+  perSide-=p;
+ }
+});
+
+let html="<h3>Load EACH SIDE:</h3>";
+
+plates.forEach(p=>{
+ if(counts[p]){
+  html+=`${counts[p]} x ${p}<br>`;
+ }
+});
+
+output.innerHTML=html;
+
+}
+
+function calc1RM(){
+ let w=Number(rmWeight.value);
+ let r=Number(reps.value);
+ let raw=w*(1+r/30);
+ let rm=Math.round(raw/5)*5;
+ rmOutput.innerHTML=`Estimated 1 Rep Max: <b>${rm} ${unit}</b>`;
+}
+
+function clearAll(){
+ weight.value="";
+ bar.value = unit==="LB" ? 45 : 20;
+ output.innerHTML="";
+ rmWeight.value="";
+ reps.value="";
+ rmOutput.innerHTML="";
+}
+
+</script>
+
+</body>
+</html>
